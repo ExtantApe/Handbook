@@ -1,0 +1,5 @@
+name: HandbookTestHelper
+version: '0'
+main: com.extantape.handbooktest.TestHelper
+api-version: '26.1'
+description: Test servers only.

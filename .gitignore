@@ -6,3 +6,8 @@ dist/
 node_modules/
 .build/
 .gradle/
+.idea/
+*.iml
+run/
+.claude/
+test/work/

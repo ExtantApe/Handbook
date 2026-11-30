@@ -1,0 +1,27 @@
+name: Handbook
+version: '${version}'
+main: com.extantape.handbook.HandbookPlugin
+api-version: '26.1'
+description: An in-game guide, a /help menu and a book that show each player what they can do.
+website: https://github.com/ExtantApe/Handbook
+# Neither is needed. Handbook reads them if they're there, so it starts after them.
+dependencies:
+  server:
+    GriefPrevention:
+      load: BEFORE
+      required: false
+      join-classpath: false
+    LanternGraves:
+      load: BEFORE
+      required: false
+      join-classpath: false
+permissions:
+  handbook.admin:
+    description: See the admin pages. Never given by being an operator.
+    default: false
+  handbook.never-admin:
+    description: Never see an admin page, whatever else is granted. For children's groups.
+    default: false
+  handbook.manage:
+    description: Use handbook why, who, check and reload in game. These name players.
+    default: false

@@ -2,6 +2,35 @@
 
 Kept by this repo's owning session, per `~/Code/CLAUDE.md`, "Test self-audits". Newest first.
 
+## 2026-11-30: version 0.1
+
+Unit tests are in `src/test`, bot tests in `test/suite.mjs`.
+
+| Promise | Unit | Bot |
+| --- | --- | --- |
+| `handbook.admin` plus `handbook.never-admin`, a never-admin group or a nested one shows no admin page (menu, screen book, item, suggestions, `why`) | AdminLockTest | yes |
+| Operators without `handbook.admin` see no admin page | AdminLockTest | yes |
+| Config can't widen an admin page, and `check` says so | AdminLockTest, ReportsTest | yes |
+| A page file can't turn a built-in admin page into a player page | PageLibraryTest | yes |
+| A broken or missing config hides pages | HandbookConfigTest, AdminLockTest | yes |
+| A throwing permission check hides the page | AdminLockTest, PlayerPageTest | yes |
+| A widened player page with a missing plugin stays hidden | PlayerPageTest | yes |
+| The book item holds no admin text | RenderTest | yes |
+| `why`, `who`, `check`, `reload` need the console or `handbook.manage`; `admin` is console only | | yes |
+| A blocked manager hears nothing about admin pages, bad files included | ReportsTest | yes |
+| `/help` lists only this player's pages and every click lands right | RenderTest | yes |
+| One book: no duplicates, no copying, full inventory refused, nothing dropped | WorkScreensTest | yes |
+| A stale book is swapped in its slot on join and respawn; lost pages leave it | | yes |
+| Death with the book on the cursor, a grid or a table gives one book back and no grave takes it | | yes |
+| A copy in an open chest is left alone | WorkScreensTest | yes |
+| A Handbook never lies on the ground: thrown, or held on the cursor or grid when leaving | | yes |
+| A bad page file hides only itself and is logged once | PageLibraryTest | yes |
+| Facts that fail hide their section | FactsTest | read from real plugins only; failure is unit tested |
+| Starts without GriefPrevention or LanternGraves | | yes |
+| No private names in the repo | `scripts/leak-check.sh`, run in CI and before pushing | |
+
+- Gaps skipped: how the menu and book look in a real client, a real click in a client, the narrator, phone clients (bots can't see them). Lecterns and bookshelves (bots can't use blocks on 26.3, and Handbook makes no promise about copies left there). First-join and respawn switches turned off are read by HandbookConfigTest and not tried with a bot. A fact failing on a live server is unit tested only.
+
 ## 2026-11-30: first audit (starter kit)
 
 - Promises: none yet.

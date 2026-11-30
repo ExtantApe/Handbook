@@ -1,0 +1,23 @@
+id: graves
+tier: player
+title: "If you die"
+icon: LANTERN
+order: 50
+needs:
+  plugins: [LanternGraves]
+permission: lanterngraves.use
+sections:
+  - id: grave
+    when: lg.graves.here
+    lines:
+      - "Your things stay safe in a grave, with a lantern on top. Only you can open it."
+      - "The death screen tells you where. Up close, a gold outline shows it through walls."
+      - "Right-click the lantern to get everything back. Graves never go away."
+  - id: list
+    when: lg.graves.here
+    needs:
+      commands: [grave]
+    lines: ["**[/grave]** lists your graves."]
+  - id: no-graves
+    unless: lg.graves.here
+    lines: ["! Here, your things drop on the ground."]

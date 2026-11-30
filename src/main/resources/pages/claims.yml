@@ -1,0 +1,17 @@
+id: claims
+tier: player
+title: "Claim your land"
+icon: GOLDEN_SHOVEL
+order: 20
+needs:
+  plugins: [GriefPrevention]
+when: gp.claims.here
+sections:
+  - id: chest
+    lines: ["Place a chest. The land around it is now yours. Nobody else can break or open things there."]
+  - id: shovel
+    lines: ["Want more land? Hold a **{gp.tool.claim}**. Right-click one corner, then the opposite corner."]
+  - id: inspect
+    lines: ["To see a claim, right-click with a **{gp.tool.inspect}**."]
+  - id: blocks
+    lines: ["You have **{gp.blocks.remaining}** claim blocks."]

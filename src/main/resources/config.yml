@@ -1,0 +1,39 @@
+# Handbook settings. After a change: handbook reload, then handbook check.
+#
+# If this file can't be read, every page is hidden until it's fixed. If one rule is wrong, only that page or
+# section is hidden. Handbook never shows something it isn't sure about.
+
+# Rules for one page ("graves") or one section of a page ("graves/list"). Each can use:
+#   enabled         false switches it off
+#   permission      the permission needed. On a player page it replaces the page's own, and "" drops it.
+#   groups-any      only for players in one of these groups
+#   groups-none     never for players in any of these groups
+#   worlds          only in these worlds
+#   hide-in-worlds  never in these worlds
+#   plugins         only while these plugins are on
+# Groups are read from the group.<name> permission that LuckPerms gives each member.
+# A rule can't show a page whose plugin or command is missing.
+# Admin pages can only be narrowed. A rule that would widen one hides it until the rule is fixed.
+#
+# Example:
+# pages:
+#   claims:
+#     hide-in-worlds: [example_creative]
+#   circles/worlds:
+#     enabled: false
+pages: {}
+
+never-admin:
+  # Players with the permission handbook.never-admin never see admin pages. That's built in and can't be turned off.
+  # Anyone in one of these groups is blocked the same way, for example: [example_kids]
+  groups: []
+  # One more permission that blocks admin pages, if you already have one you'd like to use.
+  # permission: example.never-admin
+
+book:
+  give-on-first-join: true
+  give-on-respawn: true
+
+# For the More commands page, which isn't built yet.
+more-commands:
+  skip: []
