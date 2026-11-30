@@ -17,7 +17,7 @@ Unit tests are in `src/test`, bot tests in `test/suite.mjs`.
 | A widened player page with a missing plugin stays hidden | PlayerPageTest | yes |
 | The book item holds no admin text | RenderTest | yes |
 | `why`, `who`, `check`, `reload` need the console or `handbook.manage`; `admin` is console only | | yes |
-| A blocked manager hears nothing about admin pages, bad files included | ReportsTest | yes |
+| A manager without `handbook.admin`, or under the never-admin block, hears nothing about admin pages from `why`, `who`, `check`, `reload`, usage or suggestions, bad files included | ReportsTest | yes |
 | `/help` lists only this player's pages and every click lands right | RenderTest | yes |
 | One book: no duplicates, no copying, full inventory refused, nothing dropped | WorkScreensTest | yes |
 | A stale book is swapped in its slot on join and respawn; lost pages leave it | | yes |

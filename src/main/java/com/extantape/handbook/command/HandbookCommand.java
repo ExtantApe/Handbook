@@ -37,17 +37,22 @@ public final class HandbookCommand {
     }
 
     /**
-     * Whether this asker may be told about admin pages. A player under the never-admin block can't, even with
-     * {@code handbook.manage}; if that can't be checked, the answer is no.
+     * Whether this asker may be told about admin pages. The console may. A player has to pass the admin locks too,
+     * whatever {@code handbook.manage} says; if that can't be checked, the answer is no.
      */
     private boolean mayHearAboutAdmin(CommandSender sender) {
         if (!(sender instanceof Player player)) return true;
         try {
-            return plugin.loaded().visibility().neverAdmin(plugin.viewer(player)) == null;
+            return Reports.playerMayHearAboutAdmin(plugin.loaded().visibility(), plugin.viewer(player),
+                    this::adminCheckFailed);
         } catch (RuntimeException e) {
-            plugin.getLogger().log(Level.WARNING, "Couldn't check the never-admin block", e);
+            adminCheckFailed(e);
             return false;
         }
+    }
+
+    private void adminCheckFailed(RuntimeException e) {
+        plugin.getLogger().log(Level.WARNING, "Couldn't check the admin locks", e);
     }
 
     public void register(Commands commands) {
@@ -101,11 +106,14 @@ public final class HandbookCommand {
     }
 
     private void usage(CommandSender sender) {
-        say(sender, List.of("handbook why <player> [page]: what they see, and why",
+        List<String> lines = new java.util.ArrayList<>(List.of("handbook why <player> [page]: what they see, and why",
                 "handbook who <page>: who sees a page",
                 "handbook check: bad, stale and refused pages",
-                "handbook reload: read the files again",
-                "handbook admin: the admin pages as text (console only)"));
+                "handbook reload: read the files again"));
+        if (sender instanceof ConsoleCommandSender) {
+            lines.add("handbook admin: the admin pages as text (console only)");
+        }
+        say(sender, lines);
     }
 
     private void why(CommandSender sender, String name, String pageId) {
@@ -151,9 +159,8 @@ public final class HandbookCommand {
     private void reload(CommandSender sender) {
         plugin.reload();
         plugin.logStale();
-        int problems = plugin.loaded().library().problems().size() + plugin.config().problems().size();
-        say(sender, List.of("Handbook reloaded: " + plugin.loaded().library().pages().size() + " pages, "
-                + problems + " problems. Run handbook check to see them."));
+        HandbookPlugin.Loaded now = plugin.loaded();
+        say(sender, List.of(Reports.reloaded(now.library(), now.config(), mayHearAboutAdmin(sender))));
     }
 
     private void admin(CommandSender sender) {

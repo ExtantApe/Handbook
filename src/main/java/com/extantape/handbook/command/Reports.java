@@ -17,19 +17,41 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.regex.Matcher;
 
 /**
  * The words behind {@code handbook why}, {@code check} and {@code admin}.
  *
- * <p>Someone with {@code handbook.manage} who is under the never-admin block ({@code withAdmin} false) gets the same
+ * <p>A player with {@code handbook.manage} who doesn't pass the admin locks ({@code withAdmin} false) gets the same
  * reports with admin pages left out, and without error details, which can quote a line of a file. Pages hidden because
  * their file is bad or refused are left out by name too: such a file can't be trusted to say whether it's an admin page,
  * and a refused override carries an admin page's id.
  */
 public final class Reports {
     private Reports() {}
+
+    /**
+     * Whether a player asking for a report may be told about admin pages: only one who passes the same locks as for
+     * reading them. {@code handbook.manage} alone isn't enough. If that can't be checked, the answer is no.
+     */
+    public static boolean playerMayHearAboutAdmin(Visibility visibility, Viewer asker,
+                                                  Consumer<RuntimeException> failure) {
+        try {
+            return visibility.adminLock(asker) == null;
+        } catch (RuntimeException e) {
+            failure.accept(e);
+            return false;
+        }
+    }
+
+    /** What {@code handbook reload} says. */
+    public static String reloaded(PageLibrary library, HandbookConfig config, boolean withAdmin) {
+        long pages = library.pages().stream().filter(p -> withAdmin || !p.admin()).count();
+        int problems = library.problems().size() + config.problems().size();
+        return "Handbook reloaded: " + pages + " pages, " + problems + " problems. Run handbook check to see them.";
+    }
 
     public static List<String> why(PageLibrary library, Visibility visibility, Viewer target, Environment env,
                                    String onlyId, boolean withAdmin) {

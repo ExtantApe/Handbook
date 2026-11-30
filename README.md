@@ -2,7 +2,7 @@
 
 An in-game guide for Paper servers: a /help menu and a book that show each player what they can do.
 
-**Status:** version 0.1, not released and not on a live server yet. 65 unit tests pass. 110 bot checks pass on Paper 26.1.2, 26.2 and 26.3 with LuckPerms, GriefPrevention and LanternGraves installed, plus a made-up stand-in for the circles plugin. The bots reach 26.2 and 26.3 through ViaVersion and ViaBackwards. It hasn't been seen in a real game client or on a phone client.
+**Status:** version 0.1, not released and not on a live server yet. 68 unit tests pass. 119 bot checks pass on Paper 26.1.2, 26.2 and 26.3 with LuckPerms, GriefPrevention and LanternGraves installed, plus a made-up stand-in for the circles plugin. The bots reach 26.2 and 26.3 through ViaVersion and ViaBackwards. It hasn't been seen in a real game client or on a phone client.
 
 ## What it does
 
@@ -75,7 +75,7 @@ sections:
 | `handbook reload` | console, or `handbook.manage` | Reads the files again |
 | `handbook admin` | server console only | The admin pages as text |
 
-All three permissions (`handbook.admin`, `handbook.never-admin`, `handbook.manage`) are off by default. Someone with `handbook.manage` who is also blocked from admin pages gets reports that leave them out.
+All three permissions (`handbook.admin`, `handbook.never-admin`, `handbook.manage`) are off by default. `handbook.manage` doesn't open the admin pages. In game, `why`, `who`, `check` and `reload` mention them only to someone who could read them: they need `handbook.admin` and no never-admin block. The console gets everything.
 
 ## Tests
 

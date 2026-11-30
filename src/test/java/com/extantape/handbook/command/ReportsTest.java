@@ -73,6 +73,55 @@ class ReportsTest {
         assertTrue(Reports.known(library, "admin-check", true));
     }
 
+    private static boolean mayHear(Fakes.Person asker) {
+        return Reports.playerMayHearAboutAdmin(Fakes.visibility("never-admin:\n  groups: [example_kids]"), asker,
+                e -> {});
+    }
+
+    @Test
+    void onlyAPlayerWhoPassesTheAdminLockMayHearAboutAdminPages() {
+        assertFalse(mayHear(new Fakes.Person().grant("handbook.manage")));
+        Fakes.Person operator = new Fakes.Person().grant("handbook.manage");
+        operator.op = true;
+        assertFalse(mayHear(operator));
+        assertFalse(mayHear(new Fakes.Person().grant("handbook.manage").deny("handbook.admin")));
+        assertTrue(mayHear(new Fakes.Person().grant("handbook.manage", "handbook.admin")));
+        assertFalse(mayHear(new Fakes.Person().grant("handbook.admin", "handbook.never-admin")));
+        assertFalse(mayHear(new Fakes.Person().grant("handbook.admin", "group.example_kids")));
+        Fakes.Person broken = new Fakes.Person().grant("handbook.manage", "handbook.admin");
+        broken.throwsOn = "handbook.admin"::equals;
+        assertFalse(mayHear(broken));
+    }
+
+    @Test
+    void aManagerWithoutHandbookAdminGetsReportsWithNoAdminPages() {
+        PageLibrary library = library();
+        String config = "pages:\n  admin-secret/one:\n    permission: \"\"";
+        Fakes.Person asker = new Fakes.Person().grant("handbook.manage");
+        boolean withAdmin = Reports.playerMayHearAboutAdmin(Fakes.visibility(config), asker, e -> {});
+        String all = String.join("\n", Reports.check(library, HandbookConfig.parse(config), server, i -> true, withAdmin))
+                + "\n" + String.join("\n", Reports.why(library, Fakes.visibility(config),
+                new Fakes.Person().grant("handbook.admin"), server, null, withAdmin));
+        for (String secret : new String[] {"admin-secret", "admin-check", "admin-broken", "Secret words",
+                "would widen"}) {
+            assertFalse(all.contains(secret), secret + " in:\n" + all);
+        }
+        assertFalse(Reports.known(library, "admin-secret", withAdmin));
+        assertFalse(Reports.known(library, "admin-broken", withAdmin));
+        assertTrue(Reports.known(library, "claims", withAdmin));
+    }
+
+    @Test
+    void reloadCountsAdminPagesOnlyForSomeoneWhoMayHearAboutThem() {
+        PageLibrary library = library();
+        HandbookConfig config = HandbookConfig.parse("pages: {}");
+        long all = library.pages().size();
+        long players = library.pages().stream().filter(p -> !p.admin()).count();
+        assertTrue(players < all);
+        assertTrue(Reports.reloaded(library, config, true).startsWith("Handbook reloaded: " + all + " pages"));
+        assertTrue(Reports.reloaded(library, config, false).startsWith("Handbook reloaded: " + players + " pages"));
+    }
+
     @Test
     void consoleAdminTextHoldsAdminPagesOnly() {
         String text = String.join("\n", Reports.adminText(library(), HandbookConfig.parse("pages: {}"),

@@ -276,20 +276,56 @@ async function main () {
   }
   await ask('lp user BotPlain permission set handbook.manage true', 1200)
   const managed = await say(BotPlain, '/handbook why BotKid', 1500)
-  check('control: handbook.manage allows why', /claims: shown/.test(managed) && /example-admin: hidden/.test(managed), managed)
+  check('control: handbook.manage allows why', /claims: shown/.test(managed), managed)
   await say(BotPlain, '/handbook admin')
   check('handbook admin is refused to players, even managers', !/SECRETNOTES|== /.test(chatRaw(BotPlain)), chatRaw(BotPlain))
   check('handbook.manage alone shows no admin page', (await adminLeaks(server, BotPlain)).leaks.length === 0)
-  await ask('lp user BotKid permission set handbook.manage true', 1200)
-  let blockedSaw = ''
-  for (const command of ['/handbook why BotAdmin', '/handbook check', '/handbook who admin-check', '/handbook who example-admin']) {
-    await say(BotKid, command, 1500)
-    blockedSaw += chatText(BotKid) + '\n'
+  // ---- handbook.manage never says anything about admin pages to someone who fails the admin locks
+  await ask('lp user BotKid permission set handbook.manage true')
+  await ask('lp user BotOp permission set handbook.manage true')
+  await ask('lp user BotAdmin permission set handbook.manage true', 1200)
+  const HIDDEN_FROM_THEM = /example-widen|example-broken|would widen|admin-approve|\[admin|\/handbook admin|handbook admin:/
+  const pageCount = text => Number(text.match(/reloaded: (\d+) pages/)?.[1])
+  const report = async b => {
+    let got = ''
+    for (const command of ['/handbook', '/handbook why BotAdmin', `/handbook why ${b.username}`,
+      '/handbook why BotAdmin example-admin', '/handbook why BotAdmin admin-check', '/handbook why BotAdmin example-broken',
+      '/handbook check', '/handbook who example-admin', '/handbook who admin-check', '/handbook who example-widen-a',
+      '/handbook who example-broken', '/handbook who claims', '/handbook reload']) {
+      await say(b, command, 1500)
+      got += chatText(b) + '\n'
+    }
+    return got
   }
-  const stripped = blockedSaw.replaceAll(/No page called [\w-]+\./g, '')
-  check('a manager under the never-admin block hears nothing about admin pages',
-    marksIn(stripped).length === 0 && !/example-broken/.test(blockedSaw) && /No page called example-admin\./.test(blockedSaw) &&
-    /No page called admin-check\./.test(blockedSaw) && /ready,/.test(blockedSaw), blockedSaw)
+  // The server sends no reply at all when it has nothing to suggest, so a wait that runs out means nothing.
+  const offered = async (b, typed) => (await b.tabComplete(typed).catch(e => {
+    if (!/did not fire/.test(e.message)) throw e
+    return []
+  })).map(m => m.match ?? m).join(' ')
+  const allowed = await report(BotAdmin)
+  check('control: a manager who passes the admin lock gets admin pages in why, who, check and reload',
+    /example-admin \[admin/.test(allowed) && /example-admin: shown/.test(allowed) &&
+    /example-admin is shown to BotAdmin\./.test(allowed) && /example-broken \[file\]/.test(allowed), allowed)
+  for (const [b, who] of [[BotPlain, 'no handbook.admin'], [BotOp, 'op without handbook.admin'],
+    [BotKid, 'handbook.admin and a never-admin group']]) {
+    const got = await report(b)
+    // The refusal repeats the id that was typed, the same as for a page that doesn't exist.
+    const rest = got.replaceAll(/No page called [\w-]+\./g, '')
+    check(`a manager with ${who} hears nothing about admin pages from why, who, check, reload or usage`,
+      marksIn(rest).length === 0 && !HIDDEN_FROM_THEM.test(rest) && /No page called example-admin\./.test(got) &&
+      /No page called admin-check\./.test(got) && /No page called example-broken\./.test(got) && /ready,/.test(got) &&
+      /claims: shown/.test(got) && /claims is shown to /.test(got), got)
+    check(`a manager with ${who}: reload counts fewer pages than an admin is told`,
+      pageCount(got) > 0 && pageCount(got) < pageCount(allowed), `${pageCount(got)} and ${pageCount(allowed)}`)
+    const tabs = [await offered(b, '/handbook '), await offered(b, '/handbook why '),
+      await offered(b, '/handbook why BotAdmin '), await offered(b, '/handbook who ')]
+    // Asked directly, the server also lists the word admin, a console-only command that a client's own command
+    // list leaves out. It names no page, and running it is refused (checked below).
+    check(`a manager with ${who}: handbook suggestions name no admin page`,
+      /why/.test(tabs[0]) && /BotAdmin/.test(tabs[1]) && !/example-|admin-/i.test(tabs.join(' ')), tabs.join(' | '))
+  }
+  await ask('lp user BotAdmin permission unset handbook.manage')
+  await ask('lp user BotOp permission unset handbook.manage')
   await ask('lp user BotKid permission unset handbook.manage')
   await ask('lp user BotPlain permission unset handbook.manage', 1200)
   const consoleAdmin = (await ask('handbook admin', 1500)).join('\n')
