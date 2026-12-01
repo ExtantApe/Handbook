@@ -13,8 +13,6 @@ import com.extantape.handbook.visibility.Environment;
 import com.extantape.handbook.visibility.Viewer;
 import com.extantape.handbook.visibility.Visibility;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
-import java.nio.file.Files;
-import java.nio.file.LinkOption;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -37,9 +35,7 @@ public final class HandbookPlugin extends JavaPlugin {
     public void onEnable() {
         try {
             // Only on a first start. If the file goes missing later, that counts as a broken config.
-            if (!Files.exists(getDataFolder().toPath().resolve("config.yml"), LinkOption.NOFOLLOW_LINKS)) {
-                saveResource("config.yml", false);
-            }
+            if (HandbookConfig.isFirstStart(getDataFolder().toPath())) saveResource("config.yml", false);
         } catch (IllegalArgumentException e) {
             getLogger().log(Level.SEVERE, "Couldn't write the default config.yml", e);
         }

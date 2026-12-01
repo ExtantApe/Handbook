@@ -20,6 +20,14 @@ public final class FactNames {
         return name.equals("gp.blocks.remaining");
     }
 
+    /**
+     * Facts that differ from world to world. A kept book goes to other worlds and into chests, so anything that
+     * depends on one of these stays out of it.
+     */
+    public static boolean dependsOnWorld(String name) {
+        return name.equals("gp.claims.here") || name.equals("lg.graves.here");
+    }
+
     /** Why a yes-or-no fact hid something, in plain words. */
     public static String describe(String name, boolean value) {
         return switch (name) {

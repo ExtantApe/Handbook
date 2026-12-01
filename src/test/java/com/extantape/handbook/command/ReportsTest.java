@@ -1,11 +1,13 @@
 package com.extantape.handbook.command;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.extantape.handbook.Fakes;
 import com.extantape.handbook.config.HandbookConfig;
 import com.extantape.handbook.page.PageLibrary;
+import com.extantape.handbook.visibility.Visibility;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
@@ -138,5 +140,24 @@ class ReportsTest {
                     Fakes.visibility(config), server));
             assertFalse(text.contains("Secret words"), config);
         }
+    }
+
+    /** Review finding: why and who name players, worlds and groups, so the never-admin block also shuts them. */
+    @Test
+    void theNeverAdminBlockAlsoShutsTheManageCommands() {
+        Visibility visibility = Fakes.visibility("never-admin:\n  groups: [example_kids]\n");
+        List<RuntimeException> failures = new java.util.ArrayList<>();
+        assertTrue(Reports.playerMayManage(visibility, new Fakes.Person().grant("handbook.manage"), failures::add));
+        assertFalse(Reports.playerMayManage(visibility, new Fakes.Person(), failures::add));
+        assertFalse(Reports.playerMayManage(visibility,
+                new Fakes.Person().grant("handbook.manage", "handbook.never-admin"), failures::add));
+        assertFalse(Reports.playerMayManage(visibility,
+                new Fakes.Person().grant("handbook.manage", "group.example_kids"), failures::add));
+        assertFalse(Reports.playerMayManage(Fakes.visibility("never-admin: [\n"),
+                new Fakes.Person().grant("handbook.manage"), failures::add), "a broken config can't say who's blocked");
+        Fakes.Person throwing = new Fakes.Person().grant("handbook.manage");
+        throwing.throwsOn = p -> p.equals("handbook.never-admin");
+        assertFalse(Reports.playerMayManage(visibility, throwing, failures::add));
+        assertEquals(1, failures.size());
     }
 }

@@ -30,10 +30,20 @@ public final class HandbookCommand {
         this.plugin = plugin;
     }
 
-    /** Command blocks and anything else are refused, whatever permissions they claim. */
-    private static boolean mayManage(CommandSender sender) {
-        return sender instanceof ConsoleCommandSender || sender instanceof RemoteConsoleCommandSender
-                || (sender instanceof Player player && player.hasPermission(MANAGE));
+    /**
+     * The console may. A player needs {@code handbook.manage} and must not be under the never-admin block, because
+     * these name other players, their worlds and groups. Command blocks and anything else are refused, whatever
+     * permissions they claim.
+     */
+    private boolean mayManage(CommandSender sender) {
+        if (sender instanceof ConsoleCommandSender || sender instanceof RemoteConsoleCommandSender) return true;
+        if (!(sender instanceof Player player)) return false;
+        try {
+            return Reports.playerMayManage(plugin.loaded().visibility(), plugin.viewer(player), this::adminCheckFailed);
+        } catch (RuntimeException e) {
+            adminCheckFailed(e);
+            return false;
+        }
     }
 
     /**

@@ -3,6 +3,8 @@ package com.extantape.handbook.config;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -23,11 +25,26 @@ public record HandbookConfig(String broken, String adminBroken, Map<String, Rule
                              String neverAdminPermission, List<String> neverAdminGroups, List<String> skipCommands,
                              boolean giveOnFirstJoin, boolean giveOnRespawn, List<String> problems) {
 
+    /** Said when config.yml has gone, so the server log says how to get it back. */
+    static final String MISSING = "config.yml is missing. Handbook writes one only on its first start, when "
+            + "plugins/Handbook doesn't exist yet. To get the default back, copy config.yml out of the Handbook jar";
+
+    /**
+     * Whether this is Handbook's first start on this server, the only time the default config.yml is written. Later,
+     * a missing config.yml hides every page until it's put back. Writing the default again would quietly drop the
+     * server's never-admin groups and narrowing rules.
+     */
+    public static boolean isFirstStart(Path dataFolder) {
+        return !Files.exists(dataFolder, LinkOption.NOFOLLOW_LINKS);
+    }
+
     public static HandbookConfig load(Path file) {
         String text;
         try {
             if (Files.size(file) > 256 * 1024) return unreadable("it's bigger than 256 KB");
             text = Files.readString(file, StandardCharsets.UTF_8);
+        } catch (NoSuchFileException e) {
+            return unreadable(MISSING);
         } catch (IOException e) {
             return unreadable("the file can't be opened (" + e.getClass().getSimpleName() + ")");
         }

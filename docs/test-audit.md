@@ -2,6 +2,19 @@
 
 Kept by this repo's owning session, per `~/Code/CLAUDE.md`, "Test self-audits". Newest first.
 
+## 2026-12-01: second review fixes
+
+| Promise | Unit | Bot |
+| --- | --- | --- |
+| Defaults are written only on a true first start; a missing config later hides every page and the log says how to restore it | HandbookConfigTest | yes |
+| The kept book holds nothing that depends on the world, and is the same in every world | KeptBookTest | yes |
+| The kept book is rebuilt on a world change | | yes |
+| `book-only` sections stay off the screen | KeptBookTest, PageLibraryTest | |
+| Built-in pages make no promise the plugins don't keep (checked against a list of banned phrases) | PageLibraryTest | yes |
+| The never-admin block also shuts `why`, `who`, `check` and `reload`, and offers no handbook commands | ReportsTest | yes |
+
+Gaps skipped: lecterns and chests holding the book (bots can't use blocks on 26.3; the book's content is the same object, covered by KeptBookTest). The circles wording can't be checked against code that isn't here, so the page now promises nothing about circles.
+
 ## 2026-11-30: version 0.1
 
 Unit tests are in `src/test`, bot tests in `test/suite.mjs`.

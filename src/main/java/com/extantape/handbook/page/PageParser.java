@@ -39,12 +39,13 @@ public final class PageParser {
         Set<String> seen = new HashSet<>();
         for (Object item : raw) {
             Map<String, Object> s = StrictYaml.map(item, "a section");
-            StrictYaml.onlyKeys(s, "a section", "id", "lines", "needs", "when", "unless");
+            StrictYaml.onlyKeys(s, "a section", "id", "lines", "needs", "when", "unless", "book-only");
             String sid = id(s.get("id"), "a section id");
             if (!seen.add(sid)) throw new StrictYaml.Invalid("two sections are called " + sid);
             List<String> lines = StrictYaml.texts(s.get("lines"), "lines in section " + sid);
             if (lines.isEmpty()) throw new StrictYaml.Invalid("section " + sid + " has no lines");
-            sections.add(new Section(sid, lines, needs(s), optional(s, "when"), optional(s, "unless")));
+            sections.add(new Section(sid, lines, needs(s), optional(s, "when"), optional(s, "unless"),
+                    s.containsKey("book-only") && StrictYaml.flag(s.get("book-only"), "book-only in section " + sid)));
         }
         return new Page(id, tier, title, icon, order, needs, permission, when, unless, sections, builtIn);
     }

@@ -7,4 +7,4 @@ sections:
   - id: intro
     lines: ["**Your Handbook**", "Click a topic to open it."]
   - id: footer
-    lines: ["Lost this book? It comes back when you respawn, or click [Get your Handbook] in /help."]
+    lines: ["Lost this book? Type **[/help book]** to get another."]

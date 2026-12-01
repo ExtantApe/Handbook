@@ -19,13 +19,15 @@
 # pages:
 #   claims:
 #     hide-in-worlds: [example_creative]
-#   circles/worlds:
+#   graves/list:
 #     enabled: false
 pages: {}
 
 never-admin:
   # Players with the permission handbook.never-admin never see admin pages. That's built in and can't be turned off.
-  # Anyone in one of these groups is blocked the same way, for example: [example_kids]
+  # Anyone in one of these groups is blocked the same way, for example: [example_kids]. List every group children
+  # are in, even if you also give them handbook.never-admin. Being blocked also shuts handbook why, who, check and
+  # reload, which name other players.
   groups: []
   # One more permission that blocks admin pages, if you already have one you'd like to use.
   # permission: example.never-admin

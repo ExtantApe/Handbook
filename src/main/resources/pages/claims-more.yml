@@ -5,7 +5,6 @@ icon: GRASS_BLOCK
 order: 22
 needs:
   plugins: [GriefPrevention]
-when: gp.claims.here
 sections:
   - id: blocks
     lines:

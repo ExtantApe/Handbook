@@ -145,6 +145,9 @@ async function bare () {
   const dir = freshServer()
   const server = new Server(dir)
   await server.start()
+  const { existsSync } = await import('node:fs')
+  const configFile = dir + '/plugins/Handbook/config.yml'
+  check('a first start writes the default config', existsSync(configFile) && /never-admin:/.test(readHandbookFile(dir, 'config.yml')))
   const b = await bot('BotBare')
   const log = () => server.log.join('\n')
   check('starts with no GriefPrevention or LanternGraves', /Enabling Handbook/.test(log()) &&
@@ -155,7 +158,22 @@ async function bare () {
   check('bare: no book is handed out when it would be empty', handbooks(await server.inventory('BotBare')).length === 0)
   const consoleHelp = await server.ask('help', 1200)
   check('the console still gets the server\'s own help', consoleHelp.some(l => /Help: Index/.test(l)), consoleHelp.slice(0, 5).join(' | '))
+
+  // ---- a config.yml deleted after the first start is not quietly replaced by the default
+  handbookFile(dir, 'pages/example-bare.yml', playerPage('example-bare', 'Example bare', 'BARETEXT'))
+  await server.ask('handbook reload', 1200)
+  check('control: with its config a page needing nothing is listed', /Example bare/.test(plain(await menu(b))))
   await quit(b)
+  await server.stop()
+  handbookFile(dir, 'config.yml', null)
+  const from = await server.start()
+  const again = await bot('BotBare')
+  const restarted = server.log.slice(from).join('\n')
+  check('a config.yml deleted later is not written again', !existsSync(configFile))
+  check('a missing config.yml hides every page and the log says how to get it back',
+    topicButtons(await menu(again)).length === 0 && /config\.yml is missing/.test(restarted) && /out of the Handbook jar/.test(restarted),
+    restarted.split('\n').filter(l => /Handbook/.test(l)).join('\n'))
+  await quit(again)
   await server.stop()
 }
 
@@ -306,8 +324,7 @@ async function main () {
   check('control: a manager who passes the admin lock gets admin pages in why, who, check and reload',
     /example-admin \[admin/.test(allowed) && /example-admin: shown/.test(allowed) &&
     /example-admin is shown to BotAdmin\./.test(allowed) && /example-broken \[file\]/.test(allowed), allowed)
-  for (const [b, who] of [[BotPlain, 'no handbook.admin'], [BotOp, 'op without handbook.admin'],
-    [BotKid, 'handbook.admin and a never-admin group']]) {
+  for (const [b, who] of [[BotPlain, 'no handbook.admin'], [BotOp, 'op without handbook.admin']]) {
     const got = await report(b)
     // The refusal repeats the id that was typed, the same as for a page that doesn't exist.
     const rest = got.replaceAll(/No page called [\w-]+\./g, '')
@@ -324,6 +341,20 @@ async function main () {
     check(`a manager with ${who}: handbook suggestions name no admin page`,
       /why/.test(tabs[0]) && /BotAdmin/.test(tabs[1]) && !/example-|admin-/i.test(tabs.join(' ')), tabs.join(' | '))
   }
+  // ---- the never-admin block shuts why, who, check and reload: they name other players, worlds and groups
+  await ask('lp user BotBlocked permission set handbook.manage true', 1200)
+  for (const [b, who] of [[BotKid, 'a never-admin group'], [BotBlocked, 'handbook.never-admin']]) {
+    let got = ''
+    for (const command of ['/handbook', '/handbook why BotPlain', '/handbook who claims', '/handbook check',
+      '/handbook reload', '/handbook:handbook why BotPlain']) {
+      await say(b, command, 900)
+      got += chatRaw(b)
+    }
+    check(`a manager under ${who} is refused why, who, check and reload`,
+      !/is shown to|: shown|: hidden|ready,|reloaded|BotPlain in /.test(got) && /Unknown|Incorrect|can't use that/i.test(got), got)
+    check(`a manager under ${who} is offered no handbook commands`, !/why|who|check/.test(await offered(b, '/handbook ')))
+  }
+  await ask('lp user BotBlocked permission unset handbook.manage')
   await ask('lp user BotAdmin permission unset handbook.manage')
   await ask('lp user BotOp permission unset handbook.manage')
   await ask('lp user BotKid permission unset handbook.manage')
@@ -375,14 +406,21 @@ async function main () {
   check('claim block numbers are read', /started with [\d,]+ blocks/.test(more.replace(/\n/g, ' ')), more)
   check('the fast-changing block count is left out of the book item',
     !/You have [\d,]+ claim blocks/.test(everything(await server.inventory('BotPlain'))))
-  check('graves page where graves are on', /safe in a grave/.test(bookText(await openBook(BotPlain, '/help graves'))))
+  const above = bookText(await openBook(BotPlain, '/help graves'))
+  check('graves page where graves are on', /In this world, what you would drop/.test(above) && !/Some worlds have graves/.test(above), above)
+  await say(BotPlain, '/help book')
+  const keptBook = async () => everything(handbooks(await server.inventory('BotPlain')).map(i => i.book))
+  const kept = await keptBook()
+  check('the kept book promises nothing about the world it was made in', /Some worlds have graves/.test(kept) &&
+    /Some worlds let you claim land/.test(kept) && !/In this world|This world has no|claim land in this world/.test(kept), kept.slice(0, 600))
   // Creative, so the fall from wherever the bot lands in the other world can't send it back by dying.
   await ask('gamemode creative BotPlain', 800)
   await ask('execute in minecraft:the_nether run tp BotPlain 0 100 0', 4000)
   const below = bookText(await openBook(BotPlain, '/help graves'))
-  check('graves page where graves are off says things drop', /things drop on the ground/.test(below) && !/safe in a grave/.test(below), below)
-  const netherMenu = plain(await menu(BotPlain))
-  check('the claims page is hidden where claims are off', !/Claim your land/.test(netherMenu), netherMenu)
+  check('graves page where graves are off says things drop', /This world has no graves/.test(below) && !/In this world, what you would drop/.test(below), below)
+  const netherClaims = bookText(await openBook(BotPlain, '/help claims'))
+  check('the claims page says so where claims are off', /can't claim land in this world/.test(netherClaims) && !/golden shovel/.test(netherClaims), netherClaims)
+  check('the kept book says the same in a world without graves or claims', (await keptBook()) === kept)
   await ask('execute in minecraft:overworld run tp BotPlain 0 -60 0', 4000)
   await ask('gamemode survival BotPlain', 800)
   for (const b of Object.values(bots)) await quit(b)
@@ -543,6 +581,19 @@ async function bookTests (server, dir) {
   await quit(b)
   b = await bot('BotBook')
   check('rejoin removes a page the player lost', !/VIPTEXT/.test(everything(await one())) && (await one()).length === 1)
+
+  // ---- a world rule follows the book's holder into another world
+  handbookFile(dir, 'config.yml', config({ pages: '  example-news:\n    hide-in-worlds: [world_nether]\n' }))
+  await ask('handbook reload', 1500)
+  await say(b, '/help book')
+  check('control: the book holds a page shown in this world', /NEWSTEXT/.test(everything(await one())))
+  await ask('gamemode creative BotBook', 800)
+  await ask('execute in minecraft:the_nether run tp BotBook 0 100 0', 4000)
+  check('changing world brings the book up to date', !/NEWSTEXT/.test(everything(await one())) && (await one()).length === 1,
+    everything(await one()).slice(0, 300))
+  await ask('execute in minecraft:overworld run tp BotBook 0 -60 0', 4000)
+  check('coming back brings the page back', /NEWSTEXT/.test(everything(await one())) && (await one()).length === 1)
+  await ask('gamemode survival BotBook', 800)
   await quit(b)
 }
 

@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -35,6 +36,22 @@ class HandbookConfigTest {
         assertNotNull(config.broken());
         assertFalse(config.giveOnFirstJoin());
         assertFalse(config.giveOnRespawn());
+    }
+
+    @Test
+    void aMissingFileSaysItIsMissing() {
+        assertTrue(HandbookConfig.load(folder.resolve("config.yml")).broken().contains("missing"));
+    }
+
+    /** Review finding: a deleted config.yml was quietly rewritten, dropping never-admin groups after a restart. */
+    @Test
+    void defaultsAreWrittenOnlyOnATrueFirstStart() throws IOException {
+        Path data = folder.resolve("Handbook");
+        assertTrue(HandbookConfig.isFirstStart(data), "no folder yet: a first start");
+        Files.createDirectories(data);
+        assertFalse(HandbookConfig.isFirstStart(data), "the folder is there but config.yml was deleted");
+        Files.writeString(data.resolve("config.yml"), "pages: {}\n");
+        assertFalse(HandbookConfig.isFirstStart(data));
     }
 
     @Test

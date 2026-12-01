@@ -46,7 +46,7 @@ class PlayerPageTest {
         server.brokenFacts.add("gp.tool.inspect");
         Visibility.Result result = decide("pages: {}", "claims");
         assertTrue(result.shown());
-        assertEquals(List.of("chest", "shovel"), result.sections().stream().map(Visibility.ShownSection::id).toList());
+        assertEquals(List.of("shovel"), result.sections().stream().map(Visibility.ShownSection::id).toList());
         assertTrue(text(result).stream().noneMatch(l -> l.contains("{")));
     }
 
@@ -64,9 +64,12 @@ class PlayerPageTest {
     void gravesTextFollowsTheWorld() {
         assertTrue(text(decide("pages: {}", "graves")).contains("**[/grave]** lists your graves."));
         server.facts.put("lg.graves.here", false);
-        assertEquals(List.of("! Here, your things drop on the ground."), text(decide("pages: {}", "graves")));
+        assertEquals(List.of("**[/grave]** lists your graves.",
+                "! This world has no graves. What you drop when you die stays on the ground."),
+                text(decide("pages: {}", "graves")));
         server.facts.remove("lg.graves.here");
-        assertFalse(decide("pages: {}", "graves").shown(), "unknown must not claim either way");
+        assertEquals(List.of("**[/grave]** lists your graves."), text(decide("pages: {}", "graves")),
+                "unknown must not claim either way");
     }
 
     @Test

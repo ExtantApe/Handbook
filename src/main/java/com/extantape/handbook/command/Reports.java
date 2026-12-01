@@ -46,6 +46,19 @@ public final class Reports {
         }
     }
 
+    /**
+     * Whether a player may use why, who, check and reload. These name players, worlds and groups, so anyone under the
+     * never-admin block is refused, whatever {@code handbook.manage} says. If that can't be checked, the answer is no.
+     */
+    public static boolean playerMayManage(Visibility visibility, Viewer asker, Consumer<RuntimeException> failure) {
+        try {
+            return visibility.neverAdmin(asker) == null && asker.has(HandbookCommand.MANAGE);
+        } catch (RuntimeException e) {
+            failure.accept(e);
+            return false;
+        }
+    }
+
     /** What {@code handbook reload} says. */
     public static String reloaded(PageLibrary library, HandbookConfig config, boolean withAdmin) {
         long pages = library.pages().stream().filter(p -> withAdmin || !p.admin()).count();

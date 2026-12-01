@@ -46,7 +46,7 @@ public final class Visibility {
 
     /** @param itemOnly leave out anything that would go stale in a book that's kept. */
     public Result decide(Page page, Viewer viewer, Environment env, boolean itemOnly) {
-        Decision decision = guard(page.id(), () -> page(page, viewer, env));
+        Decision decision = guard(page.id(), () -> page(page, viewer, env, itemOnly));
         if (!decision.shown()) return new Result(page, decision, List.of(), Map.of());
         List<ShownSection> shown = new ArrayList<>();
         Map<String, Decision> each = new LinkedHashMap<>();
@@ -102,7 +102,7 @@ public final class Visibility {
         return null;
     }
 
-    private Decision page(Page page, Viewer viewer, Environment env) {
+    private Decision page(Page page, Viewer viewer, Environment env, boolean itemOnly) {
         if (config.broken() != null) return Decision.hide("config.yml can't be read");
         if (page.admin()) {
             String locked = adminLock(viewer);
@@ -124,7 +124,7 @@ public final class Visibility {
         if (!replaced && page.permission() != null && !viewer.has(page.permission())) {
             return Decision.hide("no " + page.permission() + " permission");
         }
-        String fact = factSaysNo(page.when(), page.unless(), env);
+        String fact = factSaysNo(page.when(), page.unless(), env, itemOnly);
         if (fact != null) return Decision.hide(fact);
         if (replaced && page.permission() != null && !rule.permission().equals(page.permission())) {
             return Decision.show("config rule (its permission replaces " + page.permission() + ")");
@@ -134,6 +134,7 @@ public final class Visibility {
 
     private Decision section(String key, Section section, Viewer viewer, Environment env, boolean itemOnly,
                              List<String> out) {
+        if (section.bookOnly() && !itemOnly) return Decision.hide("it's for the kept book only");
         String missing = missing(section.needs(), env);
         if (missing != null) return Decision.hide(missing);
         if (config.badRules().containsKey(key)) return Decision.hide("its rule can't be read");
@@ -142,7 +143,7 @@ public final class Visibility {
             String no = ruleSaysNo(rule, viewer, env);
             if (no != null) return Decision.hide(no);
         }
-        String fact = factSaysNo(section.when(), section.unless(), env);
+        String fact = factSaysNo(section.when(), section.unless(), env, itemOnly);
         if (fact != null) return Decision.hide(fact);
         for (String line : section.lines()) {
             Matcher m = FactNames.PLACEHOLDER.matcher(line);
@@ -219,7 +220,16 @@ public final class Visibility {
         return null;
     }
 
-    private static String factSaysNo(String when, String unless, Environment env) {
+    /**
+     * Why a {@code when} or {@code unless} hides something, or null. A kept book travels to other worlds and into
+     * chests, so in the book anything that depends on the world is left out before the fact is even read.
+     */
+    private static String factSaysNo(String when, String unless, Environment env, boolean itemOnly) {
+        for (String name : new String[] {when, unless}) {
+            if (itemOnly && name != null && FactNames.dependsOnWorld(name)) {
+                return "it depends on the world, and a kept book goes everywhere";
+            }
+        }
         if (when != null) {
             Object value = env.fact(when);
             if (!(value instanceof Boolean b)) return "fact " + when + " can't be read";

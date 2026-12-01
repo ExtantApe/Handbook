@@ -100,4 +100,27 @@ class PageLibraryTest {
         assertEquals(1, library.problems().size());
         assertFalse(library.hidden().containsKey("claims"));
     }
+
+    /**
+     * Review finding: built-in pages promised things the plugins' code doesn't back (graves only the owner can open,
+     * chat only a circle hears). These phrases must not come back.
+     */
+    @Test
+    void builtInPagesMakeNoPromiseThePluginsDontKeep() {
+        PageLibrary library = PageLibrary.load(folder.resolve("none"));
+        String all = String.join("\n", library.pages().stream()
+                .flatMap(p -> p.sections().stream()).flatMap(s -> s.lines().stream()).toList()).toLowerCase();
+        for (String promise : java.util.List.of("only you can open", "never go away", "nobody else",
+                "your chat goes", "can hear you", "get everything back", "comes back when you respawn",
+                "stay safe", "the land around it is now yours")) {
+            assertFalse(all.contains(promise), promise);
+        }
+    }
+
+    @Test
+    void aSectionCanBeForTheKeptBookOnly() {
+        PageLibrary library = Fakes.library(folder, Map.of("example-book.yml", "id: example-book\ntier: player\n"
+                + "title: Example\norder: 5\nsections:\n  - id: one\n    book-only: true\n    lines: [\"Hi\"]\n"));
+        assertTrue(library.get("example-book").sections().getFirst().bookOnly(), library.problems().toString());
+    }
 }
