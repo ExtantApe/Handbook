@@ -1,0 +1,14 @@
+id: admin-check
+tier: admin
+title: "Checking the Handbook"
+icon: SPYGLASS
+order: 204
+sections:
+  - id: commands
+    lines:
+      - "**handbook why name** shows what they see, and why."
+      - "**handbook who page** shows who sees a page."
+      - "**handbook check** finds broken or old pages."
+      - "**handbook reload** reads the files again."
+  - id: in-game
+    lines: ["In game these need handbook.manage. The console can always use them."]

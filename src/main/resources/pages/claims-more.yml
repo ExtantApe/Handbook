@@ -1,0 +1,17 @@
+id: claims-more
+tier: player
+title: "More land"
+icon: GRASS_BLOCK
+order: 22
+needs:
+  plugins: [GriefPrevention]
+sections:
+  - id: blocks
+    lines:
+      - "You started with **{gp.blocks.initial}** blocks. You get **{gp.blocks.perhour}** more for each hour you play, up to **{gp.blocks.max}**."
+  - id: bigger
+    lines: ["Make a claim bigger: hold the **{gp.tool.claim}**, right-click a corner, then click where it should go."]
+  - id: abandon
+    needs:
+      commands: [abandonclaim]
+    lines: ["Don't want it? Stand inside and type **[/abandonclaim]**."]

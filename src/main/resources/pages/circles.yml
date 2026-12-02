@@ -1,0 +1,13 @@
+id: circles
+tier: player
+title: "Circles"
+icon: BELL
+order: 60
+needs:
+  plugins: [Posse]
+  commands: [circles]
+permission: posse.circles
+# Posse's code isn't something Handbook can check, so this page promises nothing about who hears your chat.
+sections:
+  - id: circle
+    lines: ["This server has **circles**. Type **[/circles]** to find out about yours."]

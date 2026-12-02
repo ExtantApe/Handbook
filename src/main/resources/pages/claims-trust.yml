@@ -1,0 +1,20 @@
+id: claims-trust
+tier: player
+title: "Share your land"
+icon: PLAYER_HEAD
+order: 21
+needs:
+  plugins: [GriefPrevention]
+  commands: [trust]
+sections:
+  - id: share
+    lines:
+      - "Stand in your claim. Then type:"
+      - "**[/trust <name>]**: they can build."
+      - "**[/containertrust <name>]**: chests only."
+      - "**[/accesstrust <name>]**: doors and buttons."
+      - "**[/untrust <name>]**: take it back."
+  - id: list
+    needs:
+      commands: [trustlist]
+    lines: ["**[/trustlist]** shows who you've trusted."]

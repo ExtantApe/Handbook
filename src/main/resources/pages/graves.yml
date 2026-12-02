@@ -1,0 +1,30 @@
+id: graves
+tier: player
+title: "If you die"
+icon: LANTERN
+order: 50
+needs:
+  plugins: [LanternGraves]
+permission: lanterngraves.use
+# Every line here is checked against LanternGraves' code. Keep it that way: kids read this as a promise.
+sections:
+  - id: grave
+    when: lg.graves.here
+    lines:
+      - "In this world, what you would drop when you die goes into a grave, with a lantern on top. Only you, and friends you share it with, can open it."
+      - "The death screen tells you where it is. You see a gold outline around it, even through walls."
+      - "Right-click the lantern to take your things back. Anything that doesn't fit stays in the grave. A grave stays until it's empty."
+  - id: list
+    needs:
+      commands: [grave]
+    lines: ["**[/grave]** lists your graves."]
+  - id: no-graves
+    unless: lg.graves.here
+    lines: ["! This world has no graves. What you drop when you die stays on the ground."]
+  # The kept book goes to every world, so it says what's true in all of them.
+  - id: book
+    book-only: true
+    lines:
+      - "Some worlds have graves and some don't. **[/help graves]** tells you about the world you're in."
+      - "Where there are graves, what you would drop when you die goes into a grave, with a lantern on top. Only you, and friends you share it with, can open it."
+      - "! Where there are none, what you drop stays on the ground."

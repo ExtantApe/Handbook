@@ -1,0 +1,26 @@
+id: claims
+tier: player
+title: "Claim your land"
+icon: GOLDEN_SHOVEL
+order: 20
+needs:
+  plugins: [GriefPrevention]
+sections:
+  - id: shovel
+    when: gp.claims.here
+    lines: ["To claim land, hold a **{gp.tool.claim}**. Right-click one corner, then the opposite corner."]
+  - id: inspect
+    when: gp.claims.here
+    lines: ["To see a claim, right-click with a **{gp.tool.inspect}**."]
+  - id: blocks
+    when: gp.claims.here
+    lines: ["You have **{gp.blocks.remaining}** claim blocks."]
+  - id: no-claims
+    unless: gp.claims.here
+    lines: ["! You can't claim land in this world."]
+  # The kept book goes to every world, so it says what's true in all of them.
+  - id: book
+    book-only: true
+    lines:
+      - "Some worlds let you claim land. **[/help claims]** tells you about the world you're in."
+      - "There, hold a **{gp.tool.claim}** and right-click one corner, then the opposite corner. To see a claim, right-click with a **{gp.tool.inspect}**."

@@ -1,0 +1,10 @@
+id: contents
+tier: player
+title: "What's in here"
+icon: WRITTEN_BOOK
+order: 1
+sections:
+  - id: intro
+    lines: ["**Your Handbook**", "Click a topic to open it."]
+  - id: footer
+    lines: ["Lost this book? Type **[/help book]** to get another."]
