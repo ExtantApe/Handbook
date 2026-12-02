@@ -1,0 +1,22 @@
+id: homes
+tier: player
+title: "Your home"
+icon: RED_BED
+order: 10
+# Owner decision D365: this page teaches beds and respawn anchors. It describes the game's own rules, so it needs no
+# other plugin. A server whose plugins change where players come back should switch it off in config.yml
+# (pages: homes: enabled: false) or replace it with its own homes.yml.
+sections:
+  - id: bed
+    lines:
+      - "When you die, you come back at your **spawn point**. Set it with a **bed**."
+      - "Sleep in your bed at night, or right-click it in the day. The game tells you when your spawn point is set."
+      - "! Beds only work in the Overworld. In the Nether or the End, a bed blows up."
+  - id: anchor
+    lines:
+      - "In the Nether, use a **respawn anchor** instead."
+      - "Right-click it with **glowstone** to charge it. Then right-click it with an empty hand to set your spawn point."
+      - "Each time you come back there, it uses one charge. It holds up to four."
+      - "! Respawn anchors only work in the Nether. Anywhere else, a charged one blows up when you use it."
+  - id: lost
+    lines: ["If your bed is broken or blocked, or your anchor has no charge left, you go back to spawn instead."]

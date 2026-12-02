@@ -2,6 +2,20 @@
 
 Kept by this repo's owning session, per `~/Code/CLAUDE.md`, "Test self-audits". Newest first.
 
+## 2026-12-01: homes page (D365)
+
+| Promise | Unit | Bot |
+| --- | --- | --- |
+| The homes page is a player page that needs no plugin, permission or fact, and shows on a bare server | HomesPageTest | yes |
+| Children under the never-admin block still see it | HomesPageTest | |
+| It teaches beds and respawn anchors | HomesPageTest | yes |
+| It says the same on screen, in the kept book and in every world | HomesPageTest, KeptBookTest | yes (Nether) |
+| Every kind of config rule hides it; a section rule hides one section; a bad rule hides only it | HomesPageTest | yes (`enabled: false`) |
+| No built-in page uses an em dash | PageLibraryTest | yes (homes page) |
+| An empty menu says so and hands out no book. A bare server now has the homes page, so these run with it switched off and with config missing | | yes |
+
+Gaps skipped: whether the game really sets a spawn point from a bed or anchor is the game's behaviour, not Handbook's. The wording was checked against the game's rules by reading, not by a bot sleeping in a bed (bots can't use blocks on 26.3).
+
 ## 2026-12-01: second review fixes
 
 | Promise | Unit | Bot |

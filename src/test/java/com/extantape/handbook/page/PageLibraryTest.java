@@ -117,6 +117,20 @@ class PageLibraryTest {
         }
     }
 
+    /** Built-in wording is written for kids to read, in plain punctuation: no em dashes. */
+    @Test
+    void builtInPagesUsePlainPunctuation() {
+        PageLibrary library = PageLibrary.load(folder.resolve("none"));
+        for (Page page : library.pages()) {
+            assertFalse(page.title().contains("—"), page.id());
+            for (Section section : page.sections()) {
+                for (String line : section.lines()) {
+                    assertFalse(line.contains("—") || line.contains(" -- "), page.id() + ": " + line);
+                }
+            }
+        }
+    }
+
     @Test
     void aSectionCanBeForTheKeptBookOnly() {
         PageLibrary library = Fakes.library(folder, Map.of("example-book.yml", "id: example-book\ntier: player\n"

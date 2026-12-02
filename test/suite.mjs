@@ -153,11 +153,26 @@ async function bare () {
   check('starts with no GriefPrevention or LanternGraves', /Enabling Handbook/.test(log()) &&
     !/(Exception|Error occurred|Could not load).*[Hh]andbook/.test(log()) && !/at com\.extantape\.handbook/.test(log()))
   const lines = await menu(b)
-  check('bare: pages that need a missing plugin are not listed', topicButtons(lines).length === 0, plain(lines))
-  check('bare: the menu says there is nothing yet', /no Handbook topics/.test(plain(lines)), plain(lines))
-  check('bare: no book is handed out when it would be empty', handbooks(await server.inventory('BotBare')).length === 0)
+  const labels = topicButtons(lines).map(t => t.label)
+  // The homes page (D365) teaches the game's own beds and respawn anchors, so it's the one page that needs nothing.
+  check('bare: pages that need a missing plugin are not listed, and the homes page is',
+    labels.length === 1 && labels[0] === '[Your home]' && topicButtons(lines)[0].click.command === '/help homes', plain(lines))
+  const homes = bookText(await openBook(b, '/help homes'))
+  check('bare: the homes page opens and teaches beds and respawn anchors', homes.startsWith('Your home') &&
+    /bed/.test(homes) && /respawn anchor/.test(homes) && /glowstone/.test(homes) && !/—/.test(homes), homes)
+  const keptHomes = everything(handbooks(await server.inventory('BotBare')).map(i => i.book))
+  check('bare: a new player\'s book holds the homes page', /respawn anchor/.test(keptHomes), keptHomes.slice(0, 300))
   const consoleHelp = await server.ask('help', 1200)
   check('the console still gets the server\'s own help', consoleHelp.some(l => /Help: Index/.test(l)), consoleHelp.slice(0, 5).join(' | '))
+
+  // ---- a config rule switches the homes page off like any other page
+  const defaultConfig = readHandbookFile(dir, 'config.yml')
+  handbookFile(dir, 'config.yml', defaultConfig.replace(/^pages: \{\}$/m, 'pages:\n  homes:\n    enabled: false'))
+  await server.ask('handbook reload', 1200)
+  const off = await menu(b)
+  check('bare: a config rule hides the homes page', topicButtons(off).length === 0 && !/Your home/.test(plain(off)), plain(off))
+  check('bare: the menu says there is nothing yet', /no Handbook topics/.test(plain(off)), plain(off))
+  check('bare: /help homes then opens nothing', (await openBook(b, '/help homes')) === null && /No topic called that/.test(chatText(b)), chatText(b))
 
   // ---- a config.yml deleted after the first start is not quietly replaced by the default
   handbookFile(dir, 'pages/example-bare.yml', playerPage('example-bare', 'Example bare', 'BARETEXT'))
@@ -173,6 +188,10 @@ async function bare () {
   check('a missing config.yml hides every page and the log says how to get it back',
     topicButtons(await menu(again)).length === 0 && /config\.yml is missing/.test(restarted) && /out of the Handbook jar/.test(restarted),
     restarted.split('\n').filter(l => /Handbook/.test(l)).join('\n'))
+  const newcomer = await bot('BotBareNew')
+  await sleep(1500)
+  check('bare: no book is handed out when it would be empty', handbooks(await server.inventory('BotBareNew')).length === 0)
+  await quit(newcomer)
   await quit(again)
   await server.stop()
 }
@@ -406,6 +425,8 @@ async function main () {
   check('claim block numbers are read', /started with [\d,]+ blocks/.test(more.replace(/\n/g, ' ')), more)
   check('the fast-changing block count is left out of the book item',
     !/You have [\d,]+ claim blocks/.test(everything(await server.inventory('BotPlain'))))
+  const homesAbove = bookText(await openBook(BotPlain, '/help homes'))
+  check('homes page opens with the plugins installed', /respawn anchor/.test(homesAbove), homesAbove)
   const above = bookText(await openBook(BotPlain, '/help graves'))
   check('graves page where graves are on', /In this world, what you would drop/.test(above) && !/Some worlds have graves/.test(above), above)
   await say(BotPlain, '/help book')
@@ -421,6 +442,8 @@ async function main () {
   const netherClaims = bookText(await openBook(BotPlain, '/help claims'))
   check('the claims page says so where claims are off', /can't claim land in this world/.test(netherClaims) && !/golden shovel/.test(netherClaims), netherClaims)
   check('the kept book says the same in a world without graves or claims', (await keptBook()) === kept)
+  check('the homes page says the same in the Nether', bookText(await openBook(BotPlain, '/help homes')) === homesAbove)
+  check('the kept book holds the homes page', /Your home/.test(kept) && /respawn anchor/.test(kept), kept.slice(0, 600))
   await ask('execute in minecraft:overworld run tp BotPlain 0 -60 0', 4000)
   await ask('gamemode survival BotPlain', 800)
   for (const b of Object.values(bots)) await quit(b)
