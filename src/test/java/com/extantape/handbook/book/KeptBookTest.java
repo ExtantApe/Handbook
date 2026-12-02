@@ -67,9 +67,10 @@ class KeptBookTest {
     }
 
     @Test
-    void theKeptBookStillCoversGravesAndClaims() {
+    void theKeptBookStillCoversHomesGravesAndClaims() {
         List<String> ids = book().topics().stream().map(t -> t.id()).toList();
-        assertTrue(ids.containsAll(List.of("graves", "claims", "claims-more", "claims-trust")), ids.toString());
+        assertTrue(ids.containsAll(List.of("homes", "graves", "claims", "claims-more", "claims-trust")),
+                ids.toString());
     }
 
     @Test

@@ -22,8 +22,8 @@ import java.util.stream.Stream;
  */
 public final class PageLibrary {
     /** The pages shipped in the jar, under {@code /pages/}. */
-    public static final List<String> BUILT_IN = List.of("contents", "claims", "claims-trust", "claims-more", "graves",
-            "circles", "admin-check");
+    public static final List<String> BUILT_IN = List.of("contents", "homes", "claims", "claims-trust", "claims-more",
+            "graves", "circles", "admin-check");
 
     private static final long MAX_FILE_BYTES = 64 * 1024;
 

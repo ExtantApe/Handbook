@@ -4,6 +4,8 @@
 
 First version: page files and built-in pages, one visibility check with the admin-page lock, a clickable `/help` menu and on-screen book, the Handbook item, live facts from GriefPrevention and LanternGraves, and `handbook why`, `who`, `check`, `reload` and `admin`.
 
+- A homes page teaches beds and respawn anchors (D365). It needs no other plugin, so a server without GriefPrevention or LanternGraves now shows one topic. Tested: 9 new unit tests and bot checks, 136 in all, passing on Paper 26.1.2, 26.2 and 26.3. Not tested: the game's own bed and anchor behaviour; the wording was checked against the game's rules by reading only.
+
 Tested:
 
 - 77 unit tests.
