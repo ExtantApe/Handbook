@@ -30,6 +30,7 @@ public final class HandbookPlugin extends JavaPlugin {
     private Loaded loaded;
     private Facts facts;
     private BookItems books;
+    private final ServerCommands commands = new ServerCommands();
 
     @Override
     public void onEnable() {
@@ -44,6 +45,7 @@ public final class HandbookPlugin extends JavaPlugin {
         reload();
         getServer().getPluginManager().registerEvents(new BookListener(this), this);
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
+            commands.dispatcher(event.registrar().getDispatcher());
             new HelpCommand(this).register(event.registrar());
             new HandbookCommand(this).register(event.registrar());
         });
@@ -99,7 +101,7 @@ public final class HandbookPlugin extends JavaPlugin {
 
     /** @param player may be null for the console. */
     public Environment environment(Player player) {
-        return BukkitView.environment(getServer(), facts, player);
+        return BukkitView.environment(getServer(), facts, commands, player);
     }
 
     /** The pages of the book item for this player. Empty if there are no topics for them. */

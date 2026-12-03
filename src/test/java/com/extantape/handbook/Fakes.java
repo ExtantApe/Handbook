@@ -2,6 +2,7 @@ package com.extantape.handbook;
 
 import com.extantape.handbook.config.HandbookConfig;
 import com.extantape.handbook.page.PageLibrary;
+import com.extantape.handbook.visibility.CommandInfo;
 import com.extantape.handbook.visibility.Environment;
 import com.extantape.handbook.visibility.Viewer;
 import com.extantape.handbook.visibility.Visibility;
@@ -68,6 +69,9 @@ public final class Fakes {
                 "gp.blocks.perhour", "100", "gp.blocks.max", "10,000", "gp.blocks.remaining", "250",
                 "gp.claims.here", true, "lg.graves.here", true));
         public final Set<String> brokenFacts = new HashSet<>();
+        /** What the More commands list reads. Empty unless a test adds some. */
+        public final List<CommandInfo> commands = new ArrayList<>();
+        public boolean commandsThrow;
 
         @Override
         public boolean pluginEnabled(String name) {
@@ -83,6 +87,12 @@ public final class Fakes {
         public Object fact(String name) {
             if (brokenFacts.contains(name)) throw new IllegalStateException("broken fact");
             return facts.get(name);
+        }
+
+        @Override
+        public List<CommandInfo> commands() {
+            if (commandsThrow) throw new IllegalStateException("broken command map");
+            return commands;
         }
     }
 

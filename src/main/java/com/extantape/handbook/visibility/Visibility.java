@@ -135,6 +135,7 @@ public final class Visibility {
     private Decision section(String key, Section section, Viewer viewer, Environment env, boolean itemOnly,
                              List<String> out) {
         if (section.bookOnly() && !itemOnly) return Decision.hide("it's for the kept book only");
+        if (section.commandList() && itemOnly) return Decision.hide("the command list would go out of date in a kept book");
         String missing = missing(section.needs(), env);
         if (missing != null) return Decision.hide(missing);
         if (config.badRules().containsKey(key)) return Decision.hide("its rule can't be read");
@@ -160,6 +161,14 @@ public final class Visibility {
             }
             m.appendTail(filled);
             out.add(filled.toString());
+        }
+        if (section.commandList()) {
+            // Added after the facts are filled in, so a command's description can never pull in a fact.
+            List<String> listed = MoreCommands.lines(env.commands(), config.skipCommands());
+            if (listed.isEmpty()) return Decision.hide("no other commands every player may use");
+            out.addAll(listed);
+            return Decision.show((rule == null ? "default" : "config rule") + ", " + listed.size()
+                    + (listed.size() == 1 ? " command" : " commands"));
         }
         return Decision.show(rule == null ? "default" : "config rule");
     }

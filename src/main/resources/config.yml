@@ -36,6 +36,7 @@ book:
   give-on-first-join: true
   give-on-respawn: true
 
-# For the More commands page, which isn't built yet.
+# The More commands page lists every command a player with no extra permissions may use.
+# Leave commands out here, by name or alias, for example [cave, hub].
 more-commands:
   skip: []

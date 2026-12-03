@@ -1,9 +1,11 @@
 package com.extantape.handbook;
 
 import com.extantape.handbook.facts.Facts;
+import com.extantape.handbook.visibility.CommandInfo;
 import com.extantape.handbook.visibility.Environment;
 import com.extantape.handbook.visibility.Viewer;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import org.bukkit.Server;
 import org.bukkit.entity.Player;
@@ -33,7 +35,7 @@ final class BukkitView {
     }
 
     /** @param player may be null for the console. */
-    static Environment environment(Server server, Facts facts, Player player) {
+    static Environment environment(Server server, Facts facts, ServerCommands commands, Player player) {
         Map<String, Object> seen = new HashMap<>();
         return new Environment() {
             @Override
@@ -45,6 +47,12 @@ final class BukkitView {
             @Override
             public boolean commandPresent(String name) {
                 return server.getCommandMap().getCommand(name) != null;
+            }
+
+            @Override
+            public List<CommandInfo> commands() {
+                // The console has no list of its own: it isn't a player.
+                return player == null ? List.of() : commands.read(server, player);
             }
 
             @Override

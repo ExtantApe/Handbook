@@ -11,6 +11,27 @@ Kept by this repo's owning session, per `~/Code/CLAUDE.md`, "Test self-audits". 
 
 Gaps skipped: a bot falling into the void in a world without graves. What happens then is the game's own behaviour and LanternGraves doing nothing, read from its code; LanternGraves' own suite covers void deaths where graves are on.
 
+## 2026-12-02: More commands page (K944)
+
+| Promise | Unit | Bot |
+| --- | --- | --- |
+| Only commands this player and a player with only default permissions may use are listed | MoreCommandsTest | yes (stand-in admin command, GriefPrevention, LanternGraves, LuckPerms) |
+| Admin commands never show on it, for admins and operators too; everyone gets the same list | MoreCommandsTest | yes (5 kinds of player) |
+| The game's and server's own commands, and Handbook's own, aren't listed | MoreCommandsTest (Handbook's own) | yes |
+| `more-commands.skip` leaves commands out by name or alias, with or without a slash | MoreCommandsTest | yes |
+| A config rule switches it off | MoreCommandsTest | yes |
+| The kept book holds no list, and points to the page | MoreCommandsTest | yes |
+| A failing command read hides the page and is logged | MoreCommandsTest | |
+| An alias Paper lists as its own command shows once | MoreCommandsTest | yes (`/graves`) |
+| A description can't make a button, a warning or pull in a fact | MoreCommandsTest | |
+| Its buttons only fill the chat box | | yes |
+| `handbook why` gives a count and no names | MoreCommandsTest | yes |
+| `command-list` can't be combined with `book-only` | MoreCommandsTest | |
+
+Gaps skipped: a plugin that checks permission inside its command code can't be seen by any server API, so nothing tests it; the README says so. A real client's click is the same suggest event the bots read.
+
+Reading the server's command map (`ServerCommands`) has bot tests only, because it needs a real Paper server. The first bot runs caught that the map hands out nothing through `forEach`, so this stays a bot test. Bot results: 159 of 159 on Paper 26.1.2, 26.2 and 26.3.
+
 ## 2026-12-01: homes page (D365)
 
 | Promise | Unit | Bot |
