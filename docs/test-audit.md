@@ -2,6 +2,15 @@
 
 Kept by this repo's owning session, per `~/Code/CLAUDE.md`, "Test self-audits". Newest first.
 
+## 2026-12-02: graves wording for the void (K949)
+
+| Promise | Unit | Bot |
+| --- | --- | --- |
+| Where graves are off, the page says dropped things don't last and things lost to the void are gone | PlayerPageTest | yes (Nether, graves off) |
+| The kept book says the same, without naming the world | KeptBookTest, PageLibraryTest | yes |
+
+Gaps skipped: a bot falling into the void in a world without graves. What happens then is the game's own behaviour and LanternGraves doing nothing, read from its code; LanternGraves' own suite covers void deaths where graves are on.
+
 ## 2026-12-02: More commands page (K944)
 
 | Promise | Unit | Bot |
