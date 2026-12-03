@@ -2,7 +2,7 @@
 
 An in-game guide for Paper servers: a /help menu and a book that show each player what they can do.
 
-**Status:** version 0.1, not released and not on a live server yet. 86 unit tests pass. 136 bot checks pass on Paper 26.1.2, 26.2 and 26.3 with LuckPerms, GriefPrevention and LanternGraves installed, plus a made-up stand-in for the circles plugin. The bots reach 26.2 and 26.3 through ViaVersion and ViaBackwards. It hasn't been seen in a real game client or on a phone client.
+**Status:** version 0.1, not released and not on a live server yet. 102 unit tests pass. 159 bot checks pass on Paper 26.1.2, 26.2 and 26.3 with LuckPerms, GriefPrevention and LanternGraves installed, plus a made-up stand-in for the circles plugin. The bots reach 26.2 and 26.3 through ViaVersion and ViaBackwards. It hasn't been seen in a real game client or on a phone client.
 
 ## What it does
 
@@ -11,6 +11,7 @@ An in-game guide for Paper servers: a /help menu and a book that show each playe
 - **A book to keep**, called Handbook. New players get one, it comes back on respawn, it's brought up to date when they change world, and `/help book` gives it again. It can't be copied by crafting. If the inventory is full the player is told, and nothing is dropped. A Handbook that's thrown away or spilled disappears, and the player can ask for another.
 - **Pages follow the server.** A page can need a plugin, a command, a permission, a group or a world. If something it needs is missing, it's hidden.
 - **A homes page** teaches beds and respawn anchors, the game's own way to set where you come back. It needs no other plugin.
+- **A More commands page** lists the other plugins' commands this player may use, each with that plugin's own description. Clicking one puts it in the chat box. A command is listed only if a player with no extra permissions could use it too, so admin commands never show there, even to admins. The game's and the server's own commands aren't listed. `more-commands.skip` in `config.yml` leaves out more. The list is made fresh each time and isn't in the kept book.
 - **Live facts** from GriefPrevention (claim tools and block numbers) and LanternGraves (whether graves are on in this world). If a fact can't be read, that part is hidden.
 - **Admin pages** are on screen only, never in the book item.
 - **The kept book says the same in every world.** Anything that depends on the world (whether graves or claims are on) stays on screen. In the book, a page says what's true everywhere and points to `/help <topic>` for the world you're in.
@@ -32,7 +33,7 @@ Groups are read from the `group.<name>` permission that LuckPerms gives each mem
 - A player can still put their Handbook in a chest, on a lectern or in a bookshelf and ask for another. The copy left behind holds player pages only, and keeps its old text. That text says nothing that depends on a world, so it can't promise graves where there are none. A config rule that hides a page in some worlds is applied to the book of the player holding it, not to copies left behind.
 - The fast-changing claim block count shows on screen and is left out of the kept book.
 - The homes page describes the game's own beds and respawn anchors. If a plugin on your server changes where players come back after dying, switch it off (`pages: homes: enabled: false` in `config.yml`) or put your own `homes.yml` in `plugins/Handbook/pages/`.
-- The More commands page isn't built yet.
+- The More commands page shows each plugin's description as its author wrote it, cut to about 70 characters. Handbook can't check those words. If a plugin decides who may use a command inside the command itself, Handbook can't see that: a plugin command with no permission is left out, and a Brigadier command with no requirement is listed.
 
 ## Install or build
 

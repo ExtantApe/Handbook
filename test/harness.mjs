@@ -228,6 +228,7 @@ export async function bot (username) {
   b.books = []
   b.packets = []
   b.on('error', () => {})
+  b.on('end', () => { b.gone = true })
   b.on('kicked', reason => console.log(`${username} was kicked: ${JSON.stringify(reason)}`))
   b._client.on('packet', (data, meta) => {
     if (meta.name === 'system_chat') b.chats.push(simplify(data.content))
@@ -245,7 +246,12 @@ export async function bot (username) {
 }
 
 export async function quit (b) {
-  const gone = new Promise(resolve => b.once('end', resolve))
+  // A bot the server already kicked never ends again, so waiting for it would hang the run.
+  if (b.gone) return
+  const gone = new Promise(resolve => {
+    b.once('end', resolve)
+    setTimeout(resolve, 10000)
+  })
   b.quit()
   await gone
   await sleep(800)
