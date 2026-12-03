@@ -432,13 +432,13 @@ async function main () {
   await say(BotPlain, '/help book')
   const keptBook = async () => everything(handbooks(await server.inventory('BotPlain')).map(i => i.book))
   const kept = await keptBook()
-  check('the kept book promises nothing about the world it was made in', /Some worlds have graves/.test(kept) &&
+  check('the kept book promises nothing about the world it was made in', /Some worlds have graves/.test(kept) && /falls into the void, it's gone/.test(kept) &&
     /Some worlds let you claim land/.test(kept) && !/In this world|This world has no|claim land in this world/.test(kept), kept.slice(0, 600))
   // Creative, so the fall from wherever the bot lands in the other world can't send it back by dying.
   await ask('gamemode creative BotPlain', 800)
   await ask('execute in minecraft:the_nether run tp BotPlain 0 100 0', 4000)
   const below = bookText(await openBook(BotPlain, '/help graves'))
-  check('graves page where graves are off says things drop', /This world has no graves/.test(below) && !/In this world, what you would drop/.test(below), below)
+  check('graves page where graves are off says things drop and the void keeps them', /This world has no graves/.test(below) && /falls into the void, it's gone/.test(below) && !/In this world, what you would drop/.test(below), below)
   const netherClaims = bookText(await openBook(BotPlain, '/help claims'))
   check('the claims page says so where claims are off', /can't claim land in this world/.test(netherClaims) && !/golden shovel/.test(netherClaims), netherClaims)
   check('the kept book says the same in a world without graves or claims', (await keptBook()) === kept)

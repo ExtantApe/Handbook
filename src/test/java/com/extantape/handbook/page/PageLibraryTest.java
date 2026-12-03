@@ -112,7 +112,7 @@ class PageLibraryTest {
                 .flatMap(p -> p.sections().stream()).flatMap(s -> s.lines().stream()).toList()).toLowerCase();
         for (String promise : java.util.List.of("only you can open", "never go away", "nobody else",
                 "your chat goes", "can hear you", "get everything back", "comes back when you respawn",
-                "stay safe", "the land around it is now yours")) {
+                "stay safe", "the land around it is now yours", "stays on the ground")) {
             assertFalse(all.contains(promise), promise);
         }
     }

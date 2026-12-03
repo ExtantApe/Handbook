@@ -71,6 +71,9 @@ class KeptBookTest {
         List<String> ids = book().topics().stream().map(t -> t.id()).toList();
         assertTrue(ids.containsAll(List.of("homes", "graves", "claims", "claims-more", "claims-trust")),
                 ids.toString());
+        String graves = String.join("\n", book().topics().stream().filter(t -> t.id().equals("graves"))
+                .flatMap(t -> t.lines().stream()).toList());
+        assertTrue(graves.contains("if it falls into the void, it's gone"), graves);
     }
 
     @Test

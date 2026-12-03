@@ -19,8 +19,8 @@ What was checked against:
 | graves.yml, section `grave` (line 13) | Your things stay safe in a grave, with a lantern on top. Only you can open it. | In this world, what you would drop when you die goes into a grave, with a lantern on top. Only you, and friends you share it with, can open it. |
 | graves.yml, section `grave` (line 14) | The death screen tells you where. Up close, a gold outline shows it through walls. | The death screen tells you where it is. You see a gold outline around it, even through walls. |
 | graves.yml, section `grave` (line 15) | Right-click the lantern to get everything back. Graves never go away. | Right-click the lantern to take your things back. Anything that doesn't fit stays in the grave. A grave stays until it's empty. |
-| graves.yml, section `no-graves` | ! Here, your things drop on the ground. | ! This world has no graves. What you drop when you die stays on the ground. |
-| graves.yml, new `book-only` section | (the book held what was true for the world it was made in) | Some worlds have graves and some don't. **[/help graves]** tells you about the world you're in. / Where there are graves, what you would drop when you die goes into a grave, with a lantern on top. Only you, and friends you share it with, can open it. / ! Where there are none, what you drop stays on the ground. |
+| graves.yml, section `no-graves` | ! Here, your things drop on the ground. | ! This world has no graves. What you drop when you die lands where you died. It doesn't last, so pick it up soon. / ! If it falls into the void, it's gone. (Changed 2026-12-02, see below.) |
+| graves.yml, new `book-only` section | (the book held what was true for the world it was made in) | Some worlds have graves and some don't. **[/help graves]** tells you about the world you're in. / Where there are graves, what you would drop when you die goes into a grave, with a lantern on top. Only you, and friends you share it with, can open it. / ! Where there are none, what you drop lands where you died. It doesn't last, and if it falls into the void, it's gone. (Changed 2026-12-02, see below.) |
 | circles.yml, title | Who can hear you | Circles |
 | circles.yml, section `circle` | Your chat goes to your **circle**: the people you play with. / **[/circles]** shows who can hear you. | This server has **circles**. Type **[/circles]** to find out about yours. |
 | circles.yml, section `worlds` (line 17) | In some worlds, only your circle can hear you at all. | Removed. |
@@ -34,3 +34,16 @@ Why each change:
 - "Stay safe" and "Here, your things drop" were false with `keep_inventory` on, and the kept book carried whichever one matched the world it was made in.
 - The circles lines promised chat privacy that couldn't be checked.
 - The book only comes back on respawn while `book.give-on-respawn` is on, and "[Get your Handbook]" in a book was plain text, not a button. `/help book` always works when there's room.
+
+## 2026-12-02: deaths in the void, and worlds without graves
+
+Checked against LanternGraves 0.4.0 on main, `GraveService.onDeath` and `chooseSpot`, for the one-block world and for void losses (K949).
+
+- Where graves are on, a death in the void or in lava still makes a grave. It goes on the last safe ground the player stood on, or on solid ground at the world spawn if there's none on record. The page already said "what you would drop when you die goes into a grave", which stays true, so that line is unchanged.
+- In a world listed in `disabled-worlds`, LanternGraves does nothing and the game drops items as usual. Dropped items vanish after a while, and items that fall into the void are destroyed. The old line "stays on the ground" was false on both counts.
+- The one-block world is in `disabled-worlds` today, so its deaths make no grave and void losses go to OneVoid's meter. The owner's decision D376 (one-block deaths make a grave, except void losses) needs a LanternGraves change that isn't built yet. These pages describe today's code. When D376 is built, the graves page needs a line for worlds where void losses make no grave, read from a new LanternGraves fact.
+
+| Where | Old | New |
+| --- | --- | --- |
+| graves.yml, section `no-graves` | ! This world has no graves. What you drop when you die stays on the ground. | ! This world has no graves. What you drop when you die lands where you died. It doesn't last, so pick it up soon. / ! If it falls into the void, it's gone. |
+| graves.yml, `book-only` section (line 3) | ! Where there are none, what you drop stays on the ground. | ! Where there are none, what you drop lands where you died. It doesn't last, and if it falls into the void, it's gone. |

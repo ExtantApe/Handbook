@@ -65,7 +65,8 @@ class PlayerPageTest {
         assertTrue(text(decide("pages: {}", "graves")).contains("**[/grave]** lists your graves."));
         server.facts.put("lg.graves.here", false);
         assertEquals(List.of("**[/grave]** lists your graves.",
-                "! This world has no graves. What you drop when you die stays on the ground."),
+                "! This world has no graves. What you drop when you die lands where you died. It doesn't last, so pick it up soon.",
+                "! If it falls into the void, it's gone."),
                 text(decide("pages: {}", "graves")));
         server.facts.remove("lg.graves.here");
         assertEquals(List.of("**[/grave]** lists your graves."), text(decide("pages: {}", "graves")),
