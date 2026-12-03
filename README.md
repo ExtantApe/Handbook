@@ -2,7 +2,7 @@
 
 An in-game guide for Paper servers: a /help menu and a book that show each player what they can do.
 
-**Status:** version 0.1, not released and not on a live server yet. 86 unit tests pass. 136 bot checks pass on Paper 26.1.2, 26.2 and 26.3 with LuckPerms, GriefPrevention and LanternGraves installed, plus a made-up stand-in for the circles plugin. The bots reach 26.2 and 26.3 through ViaVersion and ViaBackwards. It hasn't been seen in a real game client or on a phone client.
+**Status:** version 0.1, not released and not on a live server yet. 102 unit tests pass. 159 bot checks pass on Paper 26.1.2, 26.2 and 26.3 with LuckPerms, GriefPrevention and LanternGraves installed, plus a made-up stand-in for the circles plugin. The bots reach 26.2 and 26.3 through ViaVersion and ViaBackwards. It hasn't been seen in a real game client or on a phone client.
 
 ## What it does
 

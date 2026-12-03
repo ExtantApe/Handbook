@@ -21,6 +21,8 @@ Kept by this repo's owning session, per `~/Code/CLAUDE.md`, "Test self-audits". 
 
 Gaps skipped: a plugin that checks permission inside its command code can't be seen by any server API, so nothing tests it; the README says so. A real client's click is the same suggest event the bots read.
 
+Reading the server's command map (`ServerCommands`) has bot tests only, because it needs a real Paper server. The first bot runs caught that the map hands out nothing through `forEach`, so this stays a bot test. Bot results: 159 of 159 on Paper 26.1.2, 26.2 and 26.3.
+
 ## 2026-12-01: homes page (D365)
 
 | Promise | Unit | Bot |

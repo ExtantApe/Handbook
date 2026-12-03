@@ -391,6 +391,8 @@ async function main () {
   const wrong = []
   for (const t of topics) {
     const title = t.label.slice(1, -1)
+    // Paper kicks a player who sends about ten commands in a burst, and the menu now has more topics than that.
+    await sleep(1100)
     const pages = await openBook(BotAdmin, t.click.command)
     if (t.click.action !== 'run_command' || !pages || !plain(pages[0]).startsWith(title)) wrong.push(title)
   }
@@ -423,6 +425,8 @@ async function main () {
   // ---- More commands: only what every player may use, the same list for everyone, admins included
   const listedIn = text => [...new Set([...text.matchAll(/\[\/([a-z0-9_-]+)\]/g)].map(m => m[1]))].sort()
   const moreFor = async b => {
+    // The bots have just sent a burst of commands. Paper kicks a player who sends too many too fast.
+    await sleep(5000)
     const pages = await openBook(b, '/help more-commands')
     return { pages, text: bookText(pages), names: pages ? listedIn(bookText(pages)) : [] }
   }

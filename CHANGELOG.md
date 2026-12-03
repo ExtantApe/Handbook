@@ -7,6 +7,7 @@ First version: page files and built-in pages, one visibility check with the admi
 - A homes page teaches beds and respawn anchors (D365). It needs no other plugin, so a server without GriefPrevention or LanternGraves now shows one topic. Tested: 9 new unit tests and bot checks, 136 in all, passing on Paper 26.1.2, 26.2 and 26.3. Not tested: the game's own bed and anchor behaviour; the wording was checked against the game's rules by reading only.
 
 - A More commands page lists the plugin commands every player may use, with each plugin's description, as buttons that fill the chat box (K944). Admin commands never show, even to admins. It's on screen only; the kept book points to it. Tested: 16 unit tests, and bot checks with a plain player, a kid, a blocked admin, an operator and an admin, a stand-in command only operators may use, the skip list and a rule that switches it off. Not tested: a real client clicking a command, and plugins whose commands check permissions inside the command, which Handbook can't see.
+- The bot suite waits between bursts of commands, because Paper kicks a player who sends about ten at once, and a bot that was already kicked no longer stalls the run on the way out. Tested: the whole suite, 159 checks, on Paper 26.1.2, 26.2 and 26.3.
 
 Tested:
 
