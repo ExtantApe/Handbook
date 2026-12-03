@@ -1,0 +1,15 @@
+id: more-commands
+tier: player
+title: "More things you can type"
+icon: WRITABLE_BOOK
+order: 95
+# The list is made for each player from the server's commands. A command shows only if this player may use it and
+# so may a player with no extra permissions, so admin commands never show here, even to admins. Each description is
+# the plugin's own words. more-commands.skip in config.yml leaves commands out.
+sections:
+  - id: commands
+    command-list: true
+    lines: ["Other commands you can use here. Click one to put it in the chat box, then finish typing and press Enter."]
+  - id: book
+    book-only: true
+    lines: ["Each server has its own commands. **[/help more-commands]** lists the ones you can use here."]

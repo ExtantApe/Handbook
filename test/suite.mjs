@@ -42,7 +42,7 @@ ${extra}sections:
 `
 
 const WIDENED = ['example-widen-a', 'example-widen-b', 'example-widen-c', 'example-widen-d']
-const config = ({ never = '[example_kids]', pages } = {}) => `pages:
+const config = ({ never = '[example_kids]', pages, skip } = {}) => `${skip ? `more-commands:\n  skip: ${skip}\n` : ''}pages:
 ${pages ?? `  example-widen-a:
     permission: ""
   example-widen-b:
@@ -203,6 +203,8 @@ async function main () {
   addPlugin(dir, 'GriefPrevention')
   addPlugin(dir, 'LanternGraves')
   addStandIn(dir, 'Posse', ['circles'])
+  // One command for everyone and one only operators may use, so the More commands page has both to sort.
+  addStandIn(dir, 'ExampleTools', ['examplehelp', 'examplesecret=example.secretcmd'])
   handbookFile(dir, 'config.yml', config())
   writePages(dir)
   const { mkdirSync, writeFileSync } = await import('node:fs')
@@ -418,6 +420,48 @@ async function main () {
   check('command buttons fill the chat box and run nothing', fill.some(c => c.click.command === '/trust ') &&
     clicks(trust).every(c => c.click.action !== 'run_command' || c.click.command.startsWith('/help ')), JSON.stringify(fill))
 
+  // ---- More commands: only what every player may use, the same list for everyone, admins included
+  const listedIn = text => [...new Set([...text.matchAll(/\[\/([a-z0-9_-]+)\]/g)].map(m => m[1]))].sort()
+  const moreFor = async b => {
+    const pages = await openBook(b, '/help more-commands')
+    return { pages, text: bookText(pages), names: pages ? listedIn(bookText(pages)) : [] }
+  }
+  const morePlain = await moreFor(BotPlain)
+  check('More commands opens for a player and lists plugin commands for everyone',
+    morePlain.pages && /^More things you can type/.test(morePlain.text) &&
+    ['circles', 'examplehelp', 'grave', 'trust'].every(n => morePlain.names.includes(n)), morePlain.text)
+  check('More commands lists an alias once, under the command\'s name', !morePlain.names.includes('graves'), morePlain.names.join(' '))
+  const tabbed = (await BotOp.tabComplete('/example').catch(() => [])).map(m => m.match ?? m)
+  check('control: an operator may use the admin stand-in command', tabbed.some(t => /examplesecret/.test(t)), tabbed)
+  // Admin commands from the real plugins and the stand-in, and commands of the game and server.
+  const ADMIN_COMMANDS = ['examplesecret', 'deleteclaim', 'deleteallclaims', 'adminclaims', 'ignoreclaims',
+    'lanterngraves', 'handbook', 'help', 'lp', 'luckperms', 'op', 'gamemode', 'stop', 'tp', 'give', 'plugins', 'version']
+  for (const b of [BotPlain, BotKid, BotBlocked, BotOp, BotAdmin]) {
+    const m = b === BotPlain ? morePlain : await moreFor(b)
+    const bad = m.names.filter(n => ADMIN_COMMANDS.includes(n))
+    check(`${b.username}: More commands lists no admin command`, m.pages && bad.length === 0, bad.join(' ') || m.names.join(' '))
+    check(`${b.username}: More commands lists the same as a plain player`, m.names.join(' ') === morePlain.names.join(' '), m.names.join(' '))
+    check(`${b.username}: More commands buttons only fill the chat box`, clicks(m.pages ?? []).every(c =>
+      c.click.action === 'change_page' || c.click.action === 'suggest_command' ||
+      (c.click.action === 'run_command' && c.click.command.startsWith('/help '))), JSON.stringify(clicks(m.pages ?? [])))
+  }
+  check('More commands shows each plugin\'s own description', /\[\/circles\] stand-in/.test(morePlain.text) &&
+    !/stand-in for admins/.test(morePlain.text), morePlain.text)
+  handbookFile(dir, 'config.yml', config({ skip: '[circles, /GRAVE]' }))
+  await reload()
+  const skipped = await moreFor(BotPlain)
+  check('the skip list leaves commands out', skipped.pages && !skipped.names.includes('circles') &&
+    !skipped.names.includes('grave') && skipped.names.includes('examplehelp'), skipped.names.join(' '))
+  handbookFile(dir, 'config.yml', config({ pages: '  more-commands:\n    enabled: false\n' }))
+  await reload()
+  check('a config rule switches More commands off', (await openBook(BotPlain, '/help more-commands')) === null &&
+    !/More things you can type/.test(plain(await menu(BotPlain))))
+  handbookFile(dir, 'config.yml', config())
+  await reload()
+  const whyPlain = (await ask('handbook why BotPlain', 1200)).join('\n')
+  check('handbook why counts the commands and names none', /more-commands: shown/.test(whyPlain) &&
+    !/examplesecret|examplehelp/.test(whyPlain), whyPlain)
+
   // ---- facts from the real plugins
   const claims = bookText(await openBook(BotPlain, '/help claims'))
   check('claim facts come from GriefPrevention', /golden shovel/.test(claims) && /stick/.test(claims) && /You have [\d,]+ claim blocks/.test(claims), claims)
@@ -444,6 +488,8 @@ async function main () {
   check('the kept book says the same in a world without graves or claims', (await keptBook()) === kept)
   check('the homes page says the same in the Nether', bookText(await openBook(BotPlain, '/help homes')) === homesAbove)
   check('the kept book holds the homes page', /Your home/.test(kept) && /respawn anchor/.test(kept), kept.slice(0, 600))
+  check('the kept book points to More commands and holds no list', /lists the ones you can use here/.test(kept) &&
+    !/stand-in/.test(kept), kept.slice(0, 600))
   await ask('execute in minecraft:overworld run tp BotPlain 0 -60 0', 4000)
   await ask('gamemode survival BotPlain', 800)
   for (const b of Object.values(bots)) await quit(b)

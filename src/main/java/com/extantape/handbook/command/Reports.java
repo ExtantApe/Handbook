@@ -199,10 +199,6 @@ public final class Reports {
         keys.addAll(config.badRules().keySet());
         for (String key : keys) {
             String[] parts = key.split("/", 2);
-            if (parts[0].equals("more-commands")) {
-                warnings.add("The More commands page isn't built yet, so the rule for " + key + " does nothing.");
-                continue;
-            }
             Page page = library.get(parts[0]);
             if (page == null) {
                 if (!library.hidden().containsKey(parts[0]) && withAdmin) {
