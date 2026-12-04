@@ -35,6 +35,23 @@ Groups are read from the `group.<name>` permission that LuckPerms gives each mem
 - The homes page describes the game's own beds and respawn anchors. If a plugin on your server changes where players come back after dying, switch it off (`pages: homes: enabled: false` in `config.yml`) or put your own `homes.yml` in `plugins/Handbook/pages/`.
 - The More commands page shows each plugin's description as its author wrote it, cut to about 70 characters. Handbook can't check those words. If a plugin decides who may use a command inside the command itself, Handbook can't see that: a plugin command with no permission is left out, and a Brigadier command with no requirement is listed.
 
+## Works with
+
+**Requires**
+
+Requires nothing else.
+
+**Works with**
+
+None of these are needed for Handbook to work.
+
+- **GriefPrevention**: gives live claim tool and block numbers.
+- **LanternGraves**: tells whether graves are on in this world.
+
+**Required by**
+
+Nothing requires it.
+
 ## Install or build
 
 Needs Paper 26.1 or newer and Java 25. GriefPrevention and LanternGraves are optional.
