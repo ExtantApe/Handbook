@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (not released)
+## 0.1.0 (2026-12-03)
 
 First version: page files and built-in pages, one visibility check with the admin-page lock, a clickable `/help` menu and on-screen book, the Handbook item, live facts from GriefPrevention and LanternGraves, and `handbook why`, `who`, `check`, `reload` and `admin`.
 
