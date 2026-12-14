@@ -52,6 +52,7 @@ tasks.withType<AbstractArchiveTask>().configureEach {
 tasks.jar {
     archiveBaseName.set("Handbook")
     from("LICENSE")
+    from("NOTICE")
 }
 
 // Test only: a tiny plugin the bot tests use to make a permission check throw. Never part of the Handbook jar.
