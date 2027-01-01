@@ -590,7 +590,7 @@ async function bookTests (server, dir) {
   await server.helper('fill BotBook')
   await ask('kill @e[type=item]')
   const full = await say(b, '/help book')
-  check('a full inventory is refused with a message', /inventory is full/i.test(full), full)
+  check('a full inventory is refused with a message', /inventory full/i.test(full), full)
   check('with a full inventory nothing is given or dropped', (await one()).length === 0 && (await groundBooks(server)).length === 0 &&
     (await inv()).filter(i => i.type === 'COBBLESTONE').length === 36)
   await server.helper('clear BotBook')
