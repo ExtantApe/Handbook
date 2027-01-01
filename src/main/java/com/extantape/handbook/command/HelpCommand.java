@@ -98,7 +98,7 @@ public final class HelpCommand {
         Component message = switch (plugin.syncBook(player, true)) {
             case GIVEN -> Component.text("Here's your Handbook.", NamedTextColor.GREEN);
             case CURRENT -> Component.text("You already have your Handbook. It's up to date.", NamedTextColor.GREEN);
-            case FULL -> Component.text("Your inventory is full. Make a space, then type /help book again.",
+            case FULL -> Component.text("Inventory full. Make room, then /help book.",
                     NamedTextColor.GOLD);
             case NOTHING_TO_SHOW, NONE -> Component.text("There's nothing to put in a Handbook here right now.",
                     NamedTextColor.GOLD);

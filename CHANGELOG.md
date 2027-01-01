@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Shorter full-inventory reply to `/help book`, now one chat line. Unit tests pass; the bot check for it was updated but not run, and nothing was seen in a real game client.
+
 ## 0.1.0 (2026-12-03)
 
 First version: page files and built-in pages, one visibility check with the admin-page lock, a clickable `/help` menu and on-screen book, the Handbook item, live facts from GriefPrevention and LanternGraves, and `handbook why`, `who`, `check`, `reload` and `admin`.
